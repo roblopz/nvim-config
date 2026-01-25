@@ -5,12 +5,11 @@ return {
     'hrsh7th/nvim-cmp',
   },
   config = function()
-    _G.was_setup = true
-
     require('codeium').setup {
       enable_cmp_source = false,
       virtual_text = {
         enabled = true,
+        default_filetype_enabled = true,
         manual = false,
         idle_delay = 75,
         map_keys = true,
@@ -21,6 +20,11 @@ return {
           accept_line = '<S-C-w>',
           next = '<C-}>',
           clear = false,
+        },
+        filetypes = {
+          snacks_picker_input = false,
+          snacks_input = false,
+          prompt = false
         },
       },
     }

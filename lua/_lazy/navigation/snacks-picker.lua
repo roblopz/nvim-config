@@ -1,7 +1,13 @@
 ---@diagnostic disable: assign-type-mismatch
 local M = {}
+local ai_ctx_builder = require 'ai-ctx-builder.snacks-picker'
+
+---@module 'snacks'
 
 ---@type snacks.picker.Action.spec
+---@param picker snacks.Picker
+---@param _ snacks.picker.Item?
+---@param _ snacks.picker.Action?
 local function set_picker_win(picker, _, _)
   local eligible_wins = require('open-window').get_eligible_pick_windows()
   if #eligible_wins <= 1 then
@@ -44,6 +50,9 @@ local function no_op(mode)
 end
 
 ---@type snacks.picker.Action.spec
+---@param picker snacks.Picker
+---@param _ snacks.picker.Item?
+---@param action snacks.picker.Action?
 local function exec_cmd(picker, _, action)
   ---@cast action { cmd: string }
   assert(action.cmd, 'exec_cmd action requires a cmd')
@@ -53,6 +62,9 @@ local function exec_cmd(picker, _, action)
 end
 
 ---@type snacks.picker.Action.spec
+---@param picker snacks.Picker
+---@param _ snacks.picker.Item?
+---@param action snacks.picker.Action?
 local function toggle_layout(picker, _, action)
   ---@cast action snacks.picker.layout.Action
   assert(action.layout, 'Layout action requires a layout')
@@ -69,10 +81,44 @@ local function toggle_layout(picker, _, action)
 end
 
 ---@type snacks.picker.Action.spec
+---@param picker snacks.Picker
+---@param _ snacks.picker.Item?
+---@param _ snacks.picker.Action?
 local function toggle_regex(picker, _, _)
   picker.opts.regex = not picker.opts.regex
   picker.list:set_target()
   picker:find()
+end
+
+---@type snacks.picker.Action.spec
+---@param picker snacks.Picker
+---@param _ snacks.picker.Item?
+---@param _ snacks.picker.Action?
+local function yank_context(picker, _, _)
+  local ai_ctx = require 'ai-ctx'
+  local items = picker:selected { fallback = true }
+
+  local paths = {}
+  for _, item in ipairs(items) do
+    if item._path or item.file then
+      table.insert(paths, item._path or item.file)
+    end
+  end
+
+  if not #paths then
+    vim.notify('No paths found', vim.log.levels.WARN, { title = 'AI extract context' })
+    return
+  end
+
+  local contexts = {}
+  for _, path in ipairs(paths) do
+    local ctx = ai_ctx.format_location { path = path }
+    table.insert(contexts, ctx)
+  end
+
+  local ctx_string = table.concat(contexts, ', ')
+  vim.fn.setreg('*', ctx_string)
+  vim.notify(ctx_string, vim.log.levels.INFO, { title = 'Copied (* reg):' })
 end
 
 ---@type snacks.picker.Config
@@ -103,6 +149,12 @@ M.options = {
         ['<c-r><c-l>'] = no_op(),
         ['<c-r><c-p>'] = no_op(),
         ['<c-r><c-w>'] = no_op(),
+        ['<c-w>K'] = no_op(),
+        ['<c-w>J'] = no_op(),
+        ['<c-w>L'] = no_op(),
+        ['<c-w>H'] = no_op(),
+        ['<c-i>'] = { 'ctx_string_put', mode = { 'i', 'n' }, desc = 'Put entry AI context' },
+        ['<c-l>'] = { 'ctx_string_pick_put', mode = { 'i', 'n' }, desc = 'Put entry AI context (pick line/vline)' },
         ['<c-w>f'] = { 'layout_default', mode = { 'i', 'n' }, desc = 'Layout default' },
         ['<c-w>d'] = { 'layout_vertical', mode = { 'i', 'n' }, desc = 'Layout vertical' },
         ['<c-w>D'] = { 'layout_dropdown', mode = { 'i', 'n' }, desc = 'Layout dropdown' },
@@ -111,6 +163,7 @@ M.options = {
         ['<c-w>j'] = { 'layout_bottom', mode = { 'i', 'n' }, desc = 'Layout bottom' },
         ['<c-w>l'] = { 'layout_right', mode = { 'i', 'n' }, desc = 'Layout right' },
         ['<c-w>h'] = { 'layout_left', mode = { 'i', 'n' }, desc = 'Layout left' },
+        ['<M-a>'] = { 'yank_context', mode = { 'i', 'n' }, desc = 'Yank ai context' },
         ['<M-S-Up>'] = { 'go_win_up', mode = { 'i' }, desc = 'Win up' },
         ['<M-S-Down>'] = { 'go_win_down', mode = { 'i' }, desc = 'Win down' },
         ['<M-S-Right>'] = { 'go_win_right', mode = { 'i' }, desc = 'Win right' },
@@ -120,7 +173,7 @@ M.options = {
         ['<Esc>'] = { 'close', mode = { 'n', 'i' } },
         ['<M-h>'] = { 'toggle_hidden', mode = { 'i', 'n' }, desc = 'Toggle hidden' },
         ['<M-i>'] = { 'toggle_ignored', mode = { 'i', 'n' }, desc = 'Toggle ignored' },
-        ['<M-l>'] = { 'toggle_live', mode = { 'i', 'n' } },
+        ['<M-l>'] = { 'ai_line_prompt', mode = { 'i', 'n' }, desc = 'Insert ai line ref' },
         ['<c-v>'] = { { 'set_picker_win', 'vsplit' }, mode = { 'i', 'n' }, desc = 'Open vsplit' },
         ['<c-x>'] = { { 'set_picker_win', 'split' }, mode = { 'i', 'n' }, desc = 'Open vsplit' },
         ['<c-s>'] = { { 'set_picker_win', 'jump' }, mode = { 'i', 'n' }, desc = 'Pick window' },
@@ -182,6 +235,9 @@ M.options = {
     layout_right = { action = 'toggle_layout', layout = 'right' },
     layout_left = { action = 'toggle_layout', layout = 'left' },
     toggle_regex = toggle_regex,
+    yank_context = yank_context,
+    ctx_string_put = ai_ctx_builder.ctx_string_put,
+    ctx_string_pick_put = ai_ctx_builder.ctx_string_pick_put,
   },
   formatters = {
     file = {
@@ -450,7 +506,7 @@ local buffer_opts = {
     input = {
       keys = {
         ['<c-x>'] = { { 'set_picker_win', 'split' }, mode = { 'i', 'n' }, desc = 'Open vsplit' },
-        ['<c-d>'] = { 'bufdelete', mode = { 'n', 'i' } },
+        ['<M-d>'] = { 'bufdelete', mode = { 'n', 'i' } },
       },
     },
   },
@@ -458,16 +514,20 @@ local buffer_opts = {
 
 local function set_mappings()
   vim.keymap.set('n', '<leader>fb', function()
-    Snacks.picker.buffers { current = false }
+    Snacks.picker.buffers { current = true }
   end, { desc = '[F]ind [B]uffers' })
 
   vim.keymap.set('n', '<leader>fB', function()
-    Snacks.picker.buffers { current = true }
-  end, { desc = '[F]ind [B]uffers - include current' })
+    Snacks.picker.buffers { current = false }
+  end, { desc = '[F]ind [B]uffers - exclude current' })
 
   vim.keymap.set('n', '<leader>fc', function()
-    Snacks.picker.command_history()
+    Snacks.picker.command_history { confirm = { 'yank', 'close' } }
   end, { desc = '[F]ind [C]ommand history' })
+
+  vim.keymap.set('n', '<leader>fC', function()
+    Snacks.picker.files { dirs = { vim.fn.stdpath 'config' } }
+  end, { desc = '[F]ind [C]onfig' })
 
   vim.keymap.set('n', '<leader>fd', function()
     Snacks.picker.diagnostics_buffer()
@@ -502,59 +562,76 @@ local function set_mappings()
   end, { desc = '[F]ind [L]ines' })
 
   vim.keymap.set('n', '<leader>fn', function()
-    Snacks.picker.notifications()
-  end, { desc = '[Find] [N]otifications' })
+    Snacks.picker.notifications { confirm = { 'yank', 'close' } }
+  end, { desc = '[F]ind [N]otifications' })
 
   vim.keymap.set('n', '<leader>fo', function()
-    Snacks.picker.recent()
-  end, { desc = '[Find] [O]ld files' })
+    Snacks.picker.recent {
+      filter = {
+        paths = {
+          [vim.fn.getcwd()] = true,
+        },
+      },
+    }
+  end, { desc = '[F]ind [O]ld files' })
+
+  vim.keymap.set('n', '<leader>fO', function()
+    Snacks.picker.recent { title = 'Recent files (global)' }
+  end, { desc = '[F]ind [O]ld files - global' })
 
   vim.keymap.set('n', '<leader>fr', function()
     Snacks.picker.resume()
-  end, { desc = '[Find] [R]esume' })
+  end, { desc = '[F]ind [R]esume' })
 
   vim.keymap.set('n', '<leader>fs', function()
     Snacks.picker.search_history()
-  end, { desc = '[Find] [S]earch history' })
+  end, { desc = '[F]ind [S]earch history' })
 
   vim.keymap.set('n', '<leader>fu', function()
     Snacks.picker.undo()
-  end, { desc = '[Find] [U]ndo' })
+  end, { desc = '[F]ind [U]ndo' })
 
   vim.keymap.set('n', '<leader>fR', function()
     Snacks.picker.registers()
-  end, { desc = '[Find] [R]egisters' })
+  end, { desc = '[F]ind [R]egisters' })
 
   vim.keymap.set('n', '<leader>fls', function()
     Snacks.picker.lsp_symbols()
-  end, { desc = '[Find] [L]sp [S]ymbols' })
+  end, { desc = '[F]ind [L]sp [S]ymbols' })
 
   vim.keymap.set('n', '<leader>flS', function()
     Snacks.picker.lsp_workspace_symbols()
-  end, { desc = '[Find] [L]sp [S]ymbols - workspace' })
+  end, { desc = '[F]ind [L]sp [S]ymbols - workspace' })
 
   vim.keymap.set('n', '<leader>flr', function()
     Snacks.picker.lsp_references()
-  end, { desc = '[Find] [L]sp [R]eferences' })
+  end, { desc = '[F]ind [L]sp [R]eferences' })
 
   vim.keymap.set('n', '<leader>fld', function()
     Snacks.picker.lsp_definitions()
-  end, { desc = '[Find] [L]sp [D]efinitions' })
+  end, { desc = '[F]ind [L]sp [D]efinitions' })
 
   vim.keymap.set('n', '<leader>flD', function()
     Snacks.picker.lsp_declarations()
-  end, { desc = '[Find] [L]sp [D]eclarations' })
+  end, { desc = '[F]ind [L]sp [D]eclarations' })
 
   vim.keymap.set('n', '<leader>flt', function()
     Snacks.picker.lsp_type_definitions()
-  end, { desc = '[Find] [L]sp [T]ype definitions' })
+  end, { desc = '[F]ind [L]sp [T]ype definitions' })
 
   vim.keymap.set('n', '<leader>fli', function()
     Snacks.picker.lsp_implementations()
-  end, { desc = '[Find] [L]sp [I]mplementation' })
+  end, { desc = '[F]ind [L]sp [I]mplementation' })
+
+  vim.keymap.set('n', '<leader>fp', function()
+    Snacks.picker.pickers()
+  end, { desc = '[F]ind [P]ickers' })
 end
 
 function M.setup()
+  -- Replaced <catppuccin (Macchiato)> Overlay0 -> Overlay2
+  vim.api.nvim_set_hl(0, 'SnacksPickerDir', { fg = '#939ab7' })
+
   local files = Snacks.picker.files
   local grep = Snacks.picker.grep
   local grep_word = Snacks.picker.grep_word

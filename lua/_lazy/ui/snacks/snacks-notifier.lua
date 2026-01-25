@@ -1,3 +1,5 @@
+---@module 'snacks'
+
 local M = {}
 
 ---@type snacks.notifier.Config|{}
@@ -17,11 +19,41 @@ M.options = {
 }
 
 function M.setup()
-  vim.api.nvim_set_hl(0, 'SnackNotifySuccessBorder', { fg = '#4F6752', bg = 'NONE' })
-  vim.api.nvim_set_hl(0, 'SnackNotifySuccessSuccessFooter', { fg = '#4F6752', bg = 'NONE' })
-  vim.api.nvim_set_hl(0, 'SnackNotifySuccessSuccessIcon', { fg = '#a9dc76', bg = 'NONE' })
-  vim.api.nvim_set_hl(0, 'SnackNotifySuccessSuccessMsg', { fg = '#fcfcfa', bg = 'NONE' })
-  vim.api.nvim_set_hl(0, 'SnackNotifySuccessSuccessTitle', { fg = '#a9dc76', bg = 'NONE' })
+  local font_color = '#cad3f5'
+  vim.api.nvim_set_hl(0, 'SnacksNotifierSuccess', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierMsgSuccess', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitleSuccess', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierBorderSuccess', { fg = '#4F6752' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierFooterSuccess', { fg = '#4F6752' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierIconSuccess', { fg = '#a9dc76' })
+
+  vim.api.nvim_set_hl(0, 'SnacksNotifierInfo', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierMsgInfo', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitleInfo', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierBorderInfo', { fg = '#4A5568' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierFooterInfo', { fg = '#4A5568' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierIconInfo', { fg = '#78B9F2' })
+
+  vim.api.nvim_set_hl(0, 'SnacksNotifierWarn', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierMsgWarn', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitleWarn', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierBorderWarn', { fg = '#8B5A2B' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierFooterWarn', { fg = '#8B5A2B' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierIconWarn', { fg = '#E5B567' })
+
+  vim.api.nvim_set_hl(0, 'SnacksNotifierError', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierMsgError', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitleError', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierBorderError', { fg = '#8B4A47' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierFooterError', { fg = '#8B4A47' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierIconError', { fg = '#E67E80' })
+
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitle', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierTitleDebug', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierMsgDebug', { fg = font_color })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierBorderDebug', { fg = '#6B4C7A' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierFooterDebug', { fg = '#6B4C7A' })
+  vim.api.nvim_set_hl(0, 'SnacksNotifierIconDebug', { fg = '#C89BDF' })
 
   local snack_notify = Snacks.notifier.notify
 
@@ -34,11 +66,11 @@ function M.setup()
       opts = opts or {}
       opts.icon = ' '
       opts.hl = {
-        border = 'SnackNotifySuccessBorder',
-        footer = 'SnackNotifySuccessSuccessFooter',
-        icon = 'SnackNotifySuccessSuccessIcon',
-        msg = 'SnackNotifySuccessSuccessMsg',
-        title = 'SnackNotifySuccessSuccessTitle',
+        border = 'SnacksNotifierBorderSuccess',
+        footer = 'SnacksNotifierFooterSuccess',
+        icon = 'SnacksNotifierIconSuccess',
+        msg = 'SnacksNotifierMsgSuccess',
+        title = 'SnacksNotifierTitleSuccess',
       }
     end
 

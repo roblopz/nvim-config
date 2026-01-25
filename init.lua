@@ -1,5 +1,6 @@
 --[[ ============================== CONFIGS ============================== ]]
 
+vim.opt.termguicolors = true
 vim.g.mapleader = ','
 vim.g.maplocalleader = ','
 vim.opt.number = true
@@ -30,21 +31,27 @@ vim.opt.updatetime = 250
 -- Configure how new splits should be opened
 vim.opt.splitright = true
 vim.opt.splitbelow = true
--- Sets how neovim will display certain whitespace characters in the editor.
-vim.opt.list = true
-vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 -- Preview substitutions live, as you type!
 vim.opt.inccommand = 'split'
 -- Show which line your cursor is on
 vim.opt.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
-vim.opt.scrolloff = 10
+vim.opt.scrolloff = 6
 -- hsplit to top
 vim.opt.splitbelow = false
-vim.opt.softtabstop = -1
-vim.opt.shiftwidth = 2
-vim.opt.tabstop = 8
+
+-- Display certain whitespace characters in the editor.
+vim.opt.list = true
+vim.opt.listchars = { tab = '→·', trail = '·', nbsp = '␣' }
 vim.opt.fillchars = { eob = ' ' }
+-- What does <tab> mean? (false for actual \t, space otherwise)
+vim.opt.expandtab = true
+-- Auto indent and "<<|>>" use 2 spaces
+vim.opt.shiftwidth = 2
+-- When inserting tab, insert spaces (match shiftwidth value)
+vim.opt.softtabstop = -1
+-- Number of spaces we count for actual \t characters
+vim.opt.tabstop = 8
 
 -- Load configs in vim format
 vim.cmd(string.format('source %s', vim.fn.stdpath 'config' .. '/config.vim'))
@@ -57,22 +64,38 @@ end
 --[[ ============================= MAPPINGS ============================== ]]
 
 -- Clear highlights on search when pressing <Esc> in normal mode
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd 'nohlsearch'
+  return '<Esc>'
+end, { desc = 'Clear search highlights', remap = true, expr = true })
+
 -- W and WA
-vim.keymap.set({ 'n', 'i' }, 'ã-Xss', '<cmd>w<CR>')
-vim.keymap.set({ 'n', 'i' }, 'ã-Xsa', '<cmd>wa<CR>')
+vim.keymap.set({ 'n', 'i' }, 'ã-Xss', '<cmd>w<CR>', { desc = 'Save file' })
+vim.keymap.set({ 'n', 'i' }, 'ã-Xsa', '<cmd>wa<CR>', { desc = 'Save all files' })
+
 -- Window moving & closing
-vim.keymap.set({ 'n' }, '<C-c>', '<Cmd>close<CR>')
-vim.keymap.set({ 'n' }, '<M-S-Right>', '<C-w>l')
-vim.keymap.set({ 'n' }, '<M-S-Left>', '<C-w>h')
-vim.keymap.set({ 'n' }, '<M-S-Up>', '<C-w>k')
-vim.keymap.set({ 'n' }, '<M-S-Down>', '<C-w>j')
+vim.keymap.set({ 'n' }, '<C-c>', '<Cmd>close<CR>', { desc = 'Close window' })
+vim.keymap.set({ 'n' }, '<M-S-Right>', '<C-w>l', { desc = 'Move to right window' })
+vim.keymap.set({ 'n' }, '<M-S-Left>', '<C-w>h', { desc = 'Move to left window' })
+vim.keymap.set({ 'n' }, '<M-S-Up>', '<C-w>k', { desc = 'Move to window above' })
+vim.keymap.set({ 'n' }, '<M-S-Down>', '<C-w>j', { desc = 'Move to window below' })
+
 -- Enter visual
-vim.keymap.set({ 'n' }, '<S-Up>', '<S-v><Up>')
-vim.keymap.set({ 'n' }, '<S-Down>', '<S-v><Down>')
+vim.keymap.set({ 'n' }, '<S-Up>', '<S-v><Up>', { desc = 'Enter visual line mode up' })
+vim.keymap.set({ 'n' }, '<S-Down>', '<S-v><Down>', { desc = 'Enter visual line mode down' })
+
 -- Tabs
-vim.keymap.set({ 'n' }, '<C-w>tt', '<Cmd>tabnew<CR>')
-vim.keymap.set({ 'n' }, '<C-w>tc', '<Cmd>tabclose<CR>')
+vim.keymap.set({ 'n' }, '<C-w>tt', '<Cmd>tabnew<CR>', { desc = 'New tab' })
+vim.keymap.set({ 'n' }, '<C-w>tc', '<Cmd>tabclose<CR>', { desc = 'Close tab' })
+
+-- Misc
+vim.keymap.set('n', '<leader>o', function()
+  return 'o<Esc>'
+end, { desc = 'New line below - no insert', expr = true })
+
+vim.keymap.set('n', '<leader>O', function()
+  return 'O<Esc>'
+end, { desc = 'New line above - no insert', expr = true })
 
 --[[ ============================== LAZYVIM ============================== ]]
 
@@ -90,7 +113,6 @@ vim.opt.rtp:prepend(lazypath)
 require('lazy').setup({
   -- :help lazy.nvim-lazy.nvim-structuring-your-plugins
   { import = '_lazy' },
-
   -- Detect tabstop and shiftwidth automatically
   {
     'tpope/vim-sleuth',
@@ -106,9 +128,16 @@ require('lazy').setup({
         { 'gd', group = 'LSP [G]o' },
         { '<leader>t', group = 'NeoTree [T]oggle' },
         { '<leader>to', group = 'NeoTree Float' },
-        { '<leader>f', group = '[F]ind' },
+        { '<leader>f', group = '[F]ind', mode = { 'n', 'v' } },
         { '<leader>fl', group = '[L]sp' },
-        { '<leader>q', group = '[Q]uick list' },
+        { '<leader>s', group = '[S]pecial' },
+        { '<leader>ss', group = '[S]cratch' },
+        { '<leader>st', group = '[T]erminal' },
+        { '<leader>sa', group = '[A]ction' },
+        { '<leader>q', group = '[Q]uickfix' },
+        { '<leader>a', group = '[AI]', mode = { 'n', 'v' } },
+        { '<leader>am', group = '[AI] Model' },
+        { '<leader>y', group = '[Y]ank' },
         { '<leader>h', group = '[H]ighlight' },
         { '<leader>hw', group = '[H]ighlight word' },
         { '<leader>hc', group = 'Clear [H]ighlight' },

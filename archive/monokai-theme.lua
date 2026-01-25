@@ -1,6 +1,6 @@
 return {
   'loctvl842/monokai-pro.nvim',
-  priority = 1000,
+  priority = 999,
   opts = {
     transparent_background = true,
     terminal_colors = true,

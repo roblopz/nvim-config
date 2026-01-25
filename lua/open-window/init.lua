@@ -199,6 +199,18 @@ end
 ---@param bufnr_or_fname? number|string
 ---@param options? OpenWindowOptions
 M.open = function(bufnr_or_fname, options)
+  if bufnr_or_fname and type(bufnr_or_fname) == 'string' then
+    bufnr_or_fname = vim.fn.bufnr(bufnr_or_fname, true)
+
+    if not vim.api.nvim_buf_is_loaded(bufnr_or_fname) then
+      vim.fn.bufload(bufnr_or_fname)
+    end
+
+    if not vim.api.nvim_get_option_value('buflisted', { buf = bufnr_or_fname }) then
+      vim.api.nvim_set_option_value('buflisted', true, { buf = bufnr_or_fname })
+    end
+  end
+
   bufnr_or_fname = bufnr_or_fname or vim.api.nvim_get_current_buf()
   local opts = vim.tbl_deep_extend('force', default_options, options or {})
 

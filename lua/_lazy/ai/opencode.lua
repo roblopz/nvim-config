@@ -19,12 +19,17 @@ export const Component: React.FC<IComponentProps> = () => {
 return {
   'NickvanDyke/opencode.nvim',
   dependencies = { 'folke/snacks.nvim' },
+  enabled = false,
   config = function()
     vim.opt.autoread = true
 
+    ---@type opencode.Opts
     vim.g.opencode_opts = {
       on_send = function()
-        -- pcall(require('opencode.terminal').show_if_exists)
+        pcall(require('opencode.terminal').show_if_exists)
+      end,
+      on_submit = function()
+        pcall(require('opencode.terminal').show_if_exists)
       end,
       on_opencode_not_found = function()
         if require('opencode-sync.api').locating_opencode then
@@ -43,34 +48,30 @@ return {
 
         return true
       end,
+      terminal = {
+        cmd = 'opencode',
+        auto_close = true,
+        win = {
+          position = 'right',
+          enter = true,
+          wo = {
+            winbar = '',
+          },
+          bo = {
+            filetype = 'opencode_terminal',
+          },
+        },
+        env = {
+          OPENCODE_THEME = 'system',
+        },
+      },
       prompts = {
-        explain = {
-          description = 'Explain code near cursor',
-          prompt = 'Explain @cursor and its context',
-        },
-        fix = {
-          description = 'Fix diagnostics',
-          prompt = 'Fix these @diagnostics',
-        },
-        optimize = {
-          description = 'Optimize selection',
-          prompt = 'Optimize @selection for performance and readability',
-        },
-        document = {
-          description = 'Document selection',
-          prompt = 'Add documentation comments for @selection',
-        },
-        test = {
-          description = 'Add tests for selection',
-          prompt = 'Add tests for @selection',
-        },
-        review_buffer = {
-          description = 'Review buffer',
-          prompt = 'Review @buffer for correctness and readability',
-        },
-        review_diff = {
-          description = 'Review git diff',
-          prompt = 'Review the following git diff for correctness and readability:\n@diff',
+        add_cursor = {
+          description = 'Add cursor to prompt',
+          prompt = '@cursor',
+          opts = {
+            append = true,
+          },
         },
         new_react_component = {
           description = 'Generate React component',
@@ -83,44 +84,33 @@ return {
       },
     }
 
-    vim.keymap.set('n', '<leader>ait', function()
+    vim.keymap.set('n', '<leader>at', function()
       require('opencode').toggle()
-    end, { desc = 'Toggle opencode' })
+      vim.cmd 'wincmd ='
+    end, { desc = 'Toggle opencode terminal' })
 
-    vim.keymap.set('n', '<leader>aia', function()
+    vim.keymap.set('n', '<leader>aa', function()
       require('opencode').ask()
     end, { desc = 'Ask opencode' })
 
-    vim.keymap.set('n', '<leader>aic', function()
-      require('opencode').ask '@cursor: '
-    end, { desc = 'Ask opencode @cursor' })
+    vim.keymap.set('n', '<leader>ab', function()
+      require('opencode').prompt('@buffer', { append = true })
+    end, { desc = 'Apend buffer to prompt' })
 
-    vim.keymap.set('v', '<leader>aii', function()
+    vim.keymap.set('n', '<leader>ac', function()
+      require('opencode').prompt('@cursor', { append = true })
+    end, { desc = 'Apend cursor to prompt' })
+
+    vim.keymap.set('v', '<leader>ai', function()
       require('opencode').ask '@selection: '
     end, { desc = 'Ask opencode about selection' })
 
-    vim.keymap.set({ 'n', 'v' }, '<leader>ais', function()
+    vim.keymap.set('v', '<leader>aa', function()
+      require('opencode').prompt('@selection', { append = true })
+    end, { desc = 'Append selection to prompt' })
+
+    vim.keymap.set({ 'n', 'v' }, '<leader>as', function()
       require('opencode').select()
     end, { desc = 'Select opencode prompt' })
-
-    vim.keymap.set('n', '<leader>oe', function()
-      require('opencode').prompt 'Explain @cursor and its context'
-    end, { desc = 'Explain this code' })
-
-    vim.keymap.set('n', '<leader>aiy', function()
-      require('opencode').command 'messages_copy'
-    end, { desc = 'Copy last opencode response' })
-
-    -- vim.keymap.set('n', '<leader>ain', function()
-    --   require('opencode').command 'session_new'
-    -- end, { desc = 'New opencode session' })
-
-    -- vim.keymap.set('n', '<S-C-f>', function()
-    --   require('opencode').command 'messages_half_page_up'
-    -- end, { desc = 'Messages half page up' })
-    --
-    -- vim.keymap.set('n', '<S-C-b>', function()
-    --   require('opencode').command 'messages_half_page_down'
-    -- end, { desc = 'Messages half page down' })
   end,
 }

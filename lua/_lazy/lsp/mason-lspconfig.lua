@@ -1,3 +1,5 @@
+---@diagnostic disable: duplicate-set-field
+
 return {
   'mason-org/mason-lspconfig.nvim',
   dependencies = {
@@ -11,14 +13,13 @@ return {
     }
 
     local orig_util_open_floating_preview = vim.lsp.util.open_floating_preview
-    ---@diagnostic disable-next-line: duplicate-set-field
     vim.lsp.util.open_floating_preview = function(contents, syntax, opts, ...)
       opts = opts or {}
       opts.border = opts.border or 'rounded'
       return orig_util_open_floating_preview(contents, syntax, opts, ...)
     end
 
-    vim.cmd 'hi LspSignatureActiveParameter guibg=#3c474b'
+    vim.api.nvim_set_hl(0, 'LspSignatureActiveParameter', { bg = '#3c474b' })
 
     -- Not managed by mason as we need these in venv
     vim.lsp.config('basedpyright', {
@@ -29,22 +30,64 @@ return {
         },
         python = {
           analysis = {
-            -- Ignore all files for analysis to exclusively use Ruff for linting
-            ignore = { '*' },
+            diagnosticMode = 'openFilesOnly',
+            typeCheckingMode = 'basic',
+            diagnosticSeverityOverrides = {
+              reportUnusedImport = 'none',
+              reportUnusedVariable = 'none',
+              reportUnusedFunction = 'none',
+              reportUnusedClass = 'none',
+              reportUnusedParameter = 'none',
+              reportUnusedExpression = 'none',
+              reportUnusedCoroutine = 'none',
+            },
           },
         },
         basedpyright = {
           -- Using Ruff's import organizer
           disableOrganizeImports = true,
           analysis = {
-            -- Ignore all files for analysis to exclusively use Ruff for linting
-            ignore = { '*' },
+            diagnosticMode = 'openFilesOnly',
+            typeCheckingMode = 'basic',
+            diagnosticSeverityOverrides = {
+              reportUnusedImport = 'none',
+              reportUnusedVariable = 'none',
+              reportUnusedFunction = 'none',
+              reportUnusedClass = 'none',
+              reportUnusedParameter = 'none',
+              reportUnusedExpression = 'none',
+              reportUnusedCoroutine = 'none',
+            },
           },
         },
       },
     })
 
-    local py_enabled = false
+    vim.lsp.config('ruff', {
+      cmd = { 'ruff', 'server' },
+    })
+
+    vim.lsp.config('lua_ls', {
+      settings = {
+        Lua = {
+          runtime = {
+            version = 'LuaJIT',
+          },
+          diagnostics = {
+            globals = { 'vim' },
+          },
+          workspace = {
+            library = vim.api.nvim_get_runtime_file('', true),
+            checkThirdParty = false,
+          },
+          telemetry = {
+            enable = false,
+          },
+        },
+      },
+    })
+
+    vim.lsp.enable { 'basedpyright', 'ruff', 'lua_ls' }
 
     vim.api.nvim_create_autocmd('LspAttach', {
       group = vim.api.nvim_create_augroup('lsp-python-attach', { clear = true }),
@@ -54,12 +97,6 @@ return {
         if client ~= nil and client.name == 'ruff' then
           -- Disable hover in favor of Pyright
           client.server_capabilities.hoverProvider = false
-        end
-
-        if not py_enabled then
-          vim.lsp.enable 'basedpyright'
-          vim.lsp.enable 'ruff'
-          py_enabled = true
         end
       end,
       desc = 'LSP: Disable hover capability from Ruff',

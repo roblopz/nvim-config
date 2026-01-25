@@ -36,8 +36,10 @@
 ---@field cb_queue (fun(err: string|nil, state: OpencodeSyncState|nil))[]
 ---@field in_flight boolean
 
+local statusline_util = require '_lazy.ui.lualine.components.util'
+
 local uv = vim.loop
-local initialized = false
+local plugin_initialized = false
 
 ---@type AgentModel
 local unknown_model = {
@@ -279,7 +281,7 @@ local function start_timers(opts)
   state_timer = uv.new_timer()
   connection_timer = uv.new_timer()
 
-  local last_refresh_success = nil
+  local last_refresh_success = false
 
   state_timer:start(
     opts.state,
@@ -293,7 +295,7 @@ local function start_timers(opts)
 
       M.refresh_state(function(err)
         if err then
-          if last_refresh_success ~= false then
+          if last_refresh_success then
             vim.notify(err, vim.log.levels.WARN, { title = 'OpencodeSync' })
           end
 
@@ -329,7 +331,7 @@ end
 
 ---@param options? OpenCodeSyncOptions
 M.setup = function(options)
-  if initialized then
+  if plugin_initialized then
     return
   end
 
@@ -344,6 +346,7 @@ M.setup = function(options)
   M.refresh_state()
 
   start_timers(options.poll)
+  plugin_initialized = true
 end
 
 return M

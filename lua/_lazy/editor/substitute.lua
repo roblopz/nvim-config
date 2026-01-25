@@ -45,50 +45,5 @@ return {
     vim.api.nvim_set_keymap('v', '<Tab>', 'v:lua.prepend_star_register()', { noremap = true, expr = true, silent = true })
     vim.api.nvim_set_keymap('n', '-', 'v:lua.prepend_del_register()', { noremap = true, expr = true, silent = true })
     vim.api.nvim_set_keymap('v', '-', 'v:lua.prepend_del_register()', { noremap = true, expr = true, silent = true })
-
-    local function copy_to_clipboard(value)
-      vim.fn.setreg('+', value)
-      vim.notify('Copied: ' .. value)
-    end
-
-    vim.keymap.set('n', '<leader>yf', function()
-      copy_to_clipboard(vim.fn.fnamemodify(vim.fn.expand '%', ':.'))
-    end, { desc = 'Yank full file path' })
-
-    vim.keymap.set('n', '<leader>yF', function()
-      copy_to_clipboard(vim.fn.expand '%:p')
-    end, { desc = 'Yank full file path' })
-
-    vim.keymap.set('n', '<leader>yab', function()
-      copy_to_clipboard(require('opencode.context').buffer())
-    end, { desc = 'Yank buffer context' })
-
-    vim.keymap.set('n', '<leader>yaB', function()
-      copy_to_clipboard(require('opencode.context').buffers())
-    end, { desc = 'Yank all buffer context' })
-
-    vim.keymap.set('n', '<leader>yac', function()
-      copy_to_clipboard(require('opencode.context').cursor_position())
-    end, { desc = 'Yank cursor position context' })
-
-    vim.keymap.set('v', '<leader>ya', function()
-      copy_to_clipboard(require('opencode.context').visual_selection())
-    end, { desc = 'Yank selection context' })
-
-    vim.keymap.set('n', '<leader>yat', function()
-      copy_to_clipboard(require('opencode.context').visible_text())
-    end, { desc = 'Yank visible text context' })
-
-    vim.keymap.set('n', '<leader>yad', function()
-      copy_to_clipboard(require('opencode.context').diagnostics(true))
-    end, { desc = 'Yank line diagnostics context' })
-
-    vim.keymap.set('n', '<leader>yaD', function()
-      copy_to_clipboard(require('opencode.context').diagnostics())
-    end, { desc = 'Yank all diagnostics context' })
-
-    vim.keymap.set('n', '<leader>yaq', function()
-      copy_to_clipboard(require('opencode.context').quickfix())
-    end, { desc = 'Yank quickfix context' })
   end,
 }

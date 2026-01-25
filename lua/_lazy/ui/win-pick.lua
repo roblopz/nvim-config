@@ -5,7 +5,7 @@ return {
     local open_win = require 'open-window'
 
     winpick.setup {
-      border = 'double',
+      border = 'rounded',
       filter = open_win.default_win_pick_filter,
       prompt = 'Pick a window: ',
       format_label = winpick.defaults.format_label,

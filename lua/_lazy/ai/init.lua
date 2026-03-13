@@ -1,8 +1,5 @@
 return {
   require '_lazy.ai.codeium',
-  require '_lazy.ai.opencode',
-  require '_lazy.ai.opencode-sync',
-  require '_lazy.ai.claude',
   {
     'ai-ctx',
     name = 'ai-ctx',
@@ -19,10 +16,6 @@ return {
         vim.notify(value, vim.log.levels.INFO, { title = string.format('Copied (%s reg):', reg_display) })
       end
 
-      vim.keymap.set('v', '<leader>y', function()
-        copy_to_clipboard(require('ai-ctx').visual_selection())
-      end, { desc = 'Yank selection context' })
-
       vim.keymap.set('n', '<leader>yf', function()
         copy_to_clipboard(vim.fn.fnamemodify(vim.fn.expand '%', ':.'))
       end, { desc = 'Yank file path (relative to cwd)' })
@@ -30,6 +23,10 @@ return {
       vim.keymap.set('n', '<leader>yF', function()
         copy_to_clipboard(vim.fn.expand '%:p')
       end, { desc = 'Yank full file path' })
+
+      vim.keymap.set('v', '<leader>y', function()
+        copy_to_clipboard(require('ai-ctx').visual_selection())
+      end, { desc = 'Yank selection context' })
 
       vim.keymap.set('n', '<leader>yb', function()
         copy_to_clipboard(require('ai-ctx').buffer())

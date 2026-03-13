@@ -54,8 +54,7 @@ return {
       inactive_winbar = make_winbar(false),
       sections = {
         lualine_a = { 'mode' },
-        lualine_b = { ai.statusline_render },
-        lualine_c = {
+        lualine_b = {
           {
             'filename',
             file_status = true,
@@ -69,7 +68,8 @@ return {
             },
           },
         },
-        lualine_x = { 'branch', 'lsp_status' },
+        lualine_c = {},
+        lualine_x = { 'branch' },
         lualine_y = { status.tabs_render, status.dynamic_render },
         lualine_z = { 'location' },
       },

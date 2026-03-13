@@ -138,7 +138,10 @@ function M.set_lsp_mappings(event)
   end, 'Goto Definition - floating window')
 
   map('gdr', function()
-    Snacks.picker.lsp_references()
+    Snacks.picker.lsp_references {
+      jump = { tagstack = true, reuse_win = false },
+      auto_confirm = false,
+    }
   end, 'Goto References')
 
   map('gdD', vim.lsp.buf.declaration, 'Goto Declaration')

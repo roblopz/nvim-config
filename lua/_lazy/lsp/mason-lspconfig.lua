@@ -77,7 +77,11 @@ return {
             globals = { 'vim' },
           },
           workspace = {
-            library = vim.api.nvim_get_runtime_file('', true),
+            library = {
+              vim.env.VIMRUNTIME,
+              '${3rd}/luv/library',
+              vim.fn.stdpath 'config' .. '/lua',
+            },
             checkThirdParty = false,
           },
           telemetry = {
@@ -85,6 +89,15 @@ return {
           },
         },
       },
+    })
+
+    vim.lsp.config('eslint', {
+      before_init = function(_, config)
+        -- Older flag, no longer needed and it breaks
+        config.settings = config.settings or {}
+        config.settings.experimental = config.settings.experimental or {}
+        config.settings.experimental.useFlatConfig = false
+      end,
     })
 
     vim.lsp.enable { 'basedpyright', 'ruff', 'lua_ls' }

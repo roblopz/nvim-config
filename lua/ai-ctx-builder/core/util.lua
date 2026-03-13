@@ -1,6 +1,6 @@
 local M = {}
 
-M.notify_title = 'AI prompt'
+M.notify_title = '🛠️ AI Builder'
 
 ---@param path string
 ---@return integer|nil
@@ -48,6 +48,33 @@ function M.notify(msg, level, opts)
   opts = opts or {}
   opts.title = opts.title or M.notify_title
   vim.notify(msg, level or vim.log.levels.INFO, opts)
+end
+
+---@param content string
+---@param regs string[]
+---@param notify? boolean
+---@return nil
+function M.set_regs(content, regs, notify)
+  notify = type(notify) == 'boolean' and notify or true
+
+  if not content then
+    M.notify('No content to set registers', vim.log.levels.WARN)
+    return
+  end
+
+  if not regs or #regs == 0 then
+    M.notify('No registers to set', vim.log.levels.WARN)
+    return
+  end
+
+  for _, reg in ipairs(regs) do
+    vim.fn.setreg(reg, content)
+  end
+
+  if notify then
+    local registers_str = '<' .. table.concat(regs, ',') .. '>'
+    M.notify(string.format('%s -> %s', content, registers_str), vim.log.levels.INFO)
+  end
 end
 
 return M

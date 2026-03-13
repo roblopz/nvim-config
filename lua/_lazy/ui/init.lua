@@ -15,17 +15,6 @@ return {
     end,
   },
   {
-    name = 'action-menu',
-    dir = vim.fn.stdpath 'config' .. '/lua/action-menu',
-    main = 'init',
-    dev = true,
-    config = function()
-      vim.keymap.set('n', '<leader>sa', function()
-        require('action-menu').pick()
-      end, { desc = 'Pick [A]ction' })
-    end,
-  },
-  {
     'norcalli/nvim-colorizer.lua',
     config = function()
       require('colorizer').setup(nil, {
@@ -67,7 +56,18 @@ return {
       end
     end,
   },
-  -- TODO: organize
+  {
+    'MeanderingProgrammer/render-markdown.nvim',
+    dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' },
+    ---@module 'render-markdown'
+    ---@type render.md.UserConfig
+    opts = {
+      anti_conceal = {
+        enabled = false,
+      },
+    },
+  },
+
   require '_lazy.ui.snacks',
   require '_lazy.ui.win-pick',
   require '_lazy.ui.lualine',

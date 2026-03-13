@@ -80,6 +80,12 @@ vim.keymap.set({ 'n' }, '<M-S-Left>', '<C-w>h', { desc = 'Move to left window' }
 vim.keymap.set({ 'n' }, '<M-S-Up>', '<C-w>k', { desc = 'Move to window above' })
 vim.keymap.set({ 'n' }, '<M-S-Down>', '<C-w>j', { desc = 'Move to window below' })
 
+-- Word navigation (macOS Option/Alt keys often send <M-f>/<M-b>)
+vim.keymap.set({ 'n', 'x', 'o' }, '<M-Right>', 'w', { desc = 'Word forward' })
+vim.keymap.set({ 'n', 'x', 'o' }, '<M-f>', 'w', { desc = 'Word forward' })
+vim.keymap.set({ 'n', 'x', 'o' }, '<M-Left>', 'b', { desc = 'Word back' })
+vim.keymap.set({ 'n', 'x', 'o' }, '<M-b>', 'b', { desc = 'Word back' })
+
 -- Enter visual
 vim.keymap.set({ 'n' }, '<S-Up>', '<S-v><Up>', { desc = 'Enter visual line mode up' })
 vim.keymap.set({ 'n' }, '<S-Down>', '<S-v><Down>', { desc = 'Enter visual line mode down' })

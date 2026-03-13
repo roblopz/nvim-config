@@ -1,6 +1,5 @@
 ---@diagnostic disable: assign-type-mismatch
 local M = {}
-local ai_ctx_builder = require 'ai-ctx-builder.snacks-picker'
 
 ---@module 'snacks'
 
@@ -153,8 +152,6 @@ M.options = {
         ['<c-w>J'] = no_op(),
         ['<c-w>L'] = no_op(),
         ['<c-w>H'] = no_op(),
-        ['<c-i>'] = { 'ctx_string_put', mode = { 'i', 'n' }, desc = 'Put entry AI context' },
-        ['<c-l>'] = { 'ctx_string_pick_put', mode = { 'i', 'n' }, desc = 'Put entry AI context (pick line/vline)' },
         ['<c-w>f'] = { 'layout_default', mode = { 'i', 'n' }, desc = 'Layout default' },
         ['<c-w>d'] = { 'layout_vertical', mode = { 'i', 'n' }, desc = 'Layout vertical' },
         ['<c-w>D'] = { 'layout_dropdown', mode = { 'i', 'n' }, desc = 'Layout dropdown' },
@@ -235,9 +232,7 @@ M.options = {
     layout_right = { action = 'toggle_layout', layout = 'right' },
     layout_left = { action = 'toggle_layout', layout = 'left' },
     toggle_regex = toggle_regex,
-    yank_context = yank_context,
-    ctx_string_put = ai_ctx_builder.ctx_string_put,
-    ctx_string_pick_put = ai_ctx_builder.ctx_string_pick_put,
+    yank_context = yank_context
   },
   formatters = {
     file = {
@@ -602,10 +597,6 @@ local function set_mappings()
   vim.keymap.set('n', '<leader>flS', function()
     Snacks.picker.lsp_workspace_symbols()
   end, { desc = '[F]ind [L]sp [S]ymbols - workspace' })
-
-  vim.keymap.set('n', '<leader>flr', function()
-    Snacks.picker.lsp_references()
-  end, { desc = '[F]ind [L]sp [R]eferences' })
 
   vim.keymap.set('n', '<leader>fld', function()
     Snacks.picker.lsp_definitions()

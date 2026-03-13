@@ -87,4 +87,15 @@ function M.quick_fix_ctx(options)
   return table.concat(ctx_strings, ', ')
 end
 
+---@return string | nil
+function M.buffer_ctx()
+  local path = vim.api.nvim_buf_get_name(0)
+
+  if not path or path == '' then
+    return nil
+  end
+
+  return context.get_buffer_ctx_string({ path = path })
+end
+
 return M

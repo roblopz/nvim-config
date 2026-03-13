@@ -23,7 +23,7 @@ return {
           -- override the lsp markdown formatter with Noice
           ['vim.lsp.util.stylize_markdown'] = true,
           -- override cmp documentation with Noice (needs the other options to work)
-          ['cmp.entry.get_documentation'] = true,
+          ['cmp.entry.get_documentation'] = false,
         },
       },
       messages = { enabled = true },
@@ -62,6 +62,25 @@ return {
               { find = '%d+ more lines' },
               { find = '%d+ lines yanked' },
             },
+          },
+          view = 'mini',
+        },
+        {
+          filter = {
+            any = {
+              { find = 'Pick a window' },
+              { find = 'Ignoring completion, line number is not the current line' },
+            },
+          },
+          skip = true,
+        },
+
+        {
+          filter = {
+            event = 'notify',
+            cond = function(message)
+              return message.opts and message.opts.title == '🛠️ AI Builder'
+            end,
           },
           view = 'mini',
         },

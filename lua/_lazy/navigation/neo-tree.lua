@@ -287,11 +287,11 @@ return {
 
     -- Set all the above commented keys:
     vim.keymap.set('n', '<leader>tt', function()
-      require('neo-tree.command').execute { toggle = true, position = 'left' }
+      require('neo-tree.command').execute { action = 'show', toggle = true, position = 'left' }
     end, { desc = 'Toggle [T]ree' })
 
     vim.keymap.set('n', '<leader>tf', function()
-      require('neo-tree.command').execute { reveal = true, position = 'left' }
+      require('neo-tree.command').execute { action = 'focus', reveal = true, position = 'left' }
     end, { desc = 'Tree [F]ocus file' })
 
     vim.keymap.set('n', '<leader>,', function()

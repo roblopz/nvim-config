@@ -4,6 +4,7 @@
 -- Disable selected LazyVim default autocmd groups
 pcall(vim.api.nvim_del_augroup_by_name, "lazyvim_checktime")
 pcall(vim.api.nvim_del_augroup_by_name, "lazyvim_highlight_yank")
+pcall(vim.api.nvim_del_augroup_by_name, "lazyvim_wrap_spell")
 
 -- Prefix for all user-defined autocmd groups
 local function user_augroup(name)
@@ -17,5 +18,23 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
     if vim.o.buftype ~= "nofile" and vim.fn.mode() ~= "c" then
       vim.cmd("checktime")
     end
+  end,
+})
+
+-- Show inlay hints only in normal mode (hide in insert/visual and others)
+local function update_inlay_hints_visibility(bufnr)
+  if not vim.lsp.inlay_hint then
+    return
+  end
+
+  local mode = vim.api.nvim_get_mode().mode
+  local show = mode:sub(1, 1) == "n"
+  vim.lsp.inlay_hint.enable(show, { bufnr = bufnr or 0 })
+end
+
+vim.api.nvim_create_autocmd({ "ModeChanged", "LspAttach", "BufEnter" }, {
+  group = user_augroup("inlay_hints_normal_mode_only"),
+  callback = function(args)
+    update_inlay_hints_visibility(args.buf)
   end,
 })
